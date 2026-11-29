@@ -160,6 +160,7 @@ def reduce_prefix_development(panel_ref, evidence, *, matcher):
         raise ValueError("Only registered development alphas may enter this reduction")
     results, identities, off_sources, off_tones = [], {}, {}, {}
     native_study = None
+    cases_by_input = {}
     for alpha, registrations in trials.items():
         observed = evidence.get(alpha, {})
         if not isinstance(observed, dict) or set(observed) - set(cases):
@@ -175,6 +176,9 @@ def reduce_prefix_development(panel_ref, evidence, *, matcher):
                     or identities.setdefault(case, identity) != identity):
                 raise ValueError("Development case, alpha, or matched replay identity changed")
             scope = registration["scope"]
+            native_input = (scope["prompt_ids_sha256"], scope["seed"])
+            if cases_by_input.setdefault(native_input, case) != case:
+                raise ValueError("A native prompt and seed cannot count as multiple development cases")
             shared = tuple(scope[key] for key in (
                 "base_raw_sha256", "base_packet_sha256", "authored_probe_sha256", "authored_plan_sha256",
                 "completed_authored_updates", "owner", "native_model_sha256", "generation_config_sha256",
