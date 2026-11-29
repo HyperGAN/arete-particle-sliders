@@ -242,7 +242,8 @@ The independent `arete.a_psr.prefix_development_registration.v1` declares
 `case_role="development"`, `ema_decay=None`, the exact `case_ids`, and
 `trials` containing each measured candidate `alpha` and its mapping of case
 IDs to pinned `registrations`. Register the full grid before any native arm
-enters. Each case ID must identify a distinct native prompt-token sequence and seed pair. The caller establishes case custody before registration.
+enters. Each case ID must identify a distinct combination of native prompt, seed,
+generation budget and evaluated prefix. The caller establishes case custody before registration.
 
 `reduce_prefix_development(panel_ref, evidence, matcher=matcher)` consumes
 `evidence[alpha][case_id]` with `native_firsts`, `blinded_firsts` and

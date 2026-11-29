@@ -84,8 +84,9 @@
     "fibo_projection.hndl": "b5efac1cfb0c597e5d6e0839af6077ff36dec916901bfa254be78db9f691c086",
     "learning_rates.py": "7f6ad71e970fc4e9cf9bdce078be3268c6af4ff8e818073e21b8279489c2b307",
     "model.lock.json": "7c0015bb82de847b0fca47a5b0558fe8c37e8320c3361728369a411798afc7c7",
+    "scheduled_text.py": "958f5de2f5032127fd260d2a41dc723385a6d8fef994a138fe8b52ba3e97334c",
     "training_profile.py": "a4da27ae7a3f066b688ff86d3ce31647711dcaba2206021859b03e91234e770e"
   },
-  "product_sources_index_sha256": "9c933e523fbebff785df4f0ab44a11efbcef45368e106b1df8d6ed8824871217",
+  "product_sources_index_sha256": "e71e3d205d3478140e5dd2c443d089316d4a476e98c5c5980e806548580e8b6f",
   "schema": "gemma-particle-sliders-lock-v1"
 }
