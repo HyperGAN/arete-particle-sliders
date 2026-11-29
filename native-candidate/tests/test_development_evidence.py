@@ -47,7 +47,7 @@ class DevelopmentEvidence(unittest.TestCase):
             stream.write(data)
         return dict(path=str(path), bytes=len(data), sha256=sha256(data).hexdigest())
 
-    def panel(self, *, alphas=(.25, .5), cases=("case-a", "case-b"), role="development"):
+    def panel(self, *, alphas=(.25, .5), cases=("case-a", "case-b"), role="development", repeat_input=False):
         trials = []
         for alpha in alphas:
             registrations = {}
@@ -59,7 +59,8 @@ class DevelopmentEvidence(unittest.TestCase):
                 unit.traces = {}
                 unit.register()
                 registration = json.loads(Path(unit.registration["path"]).read_bytes())
-                unit.scope.update(case_ref=case, completed_authored_updates=30, owner="arete_native95.native",
+                unit.scope.update(case_ref=case, prompt_ids_sha256=sha256(
+                    ("case-a" if repeat_input else case).encode()).hexdigest(), completed_authored_updates=30, owner="arete_native95.native",
                                   native_model_sha256="a" * 64, generation_config_sha256="b" * 64,
                                   layer_devices=["cpu"] * 64)
                 registration.update(scope=unit.scope, adaptive_strength=alpha, observer_binding=self.bindings)
@@ -126,6 +127,14 @@ class DevelopmentEvidence(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             freeze_prefix_development(panel, scores, self.frozen_path, matcher=self.matcher)
         self.assertEqual(frozen, self.frozen_path.read_bytes())
+
+    def test_duplicate_native_case_cannot_reweight_a_measured_alpha(self):
+        panel = self.panel(alphas=(.5,), repeat_input=True)
+        scores = {.5: {case: self.cell(.5, case, dict(off=1, adaptive=4, constant=2))
+                       for case in ("case-a", "case-b")}}
+        with self.assertRaisesRegex(ValueError, "multiple development cases"):
+            freeze_prefix_development(panel, scores, self.frozen_path, matcher=self.matcher)
+        self.assertFalse(self.frozen_path.exists())
 
     def test_missing_case_has_no_partial_mean(self):
         panel = self.panel(alphas=(.5,))
