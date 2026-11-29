@@ -168,3 +168,5 @@ preserved in `model-source/`; the repository listing contained no separate
 NOTICE file. Model weights and datasets are not redistributed.
 
 Earlier candidate and finished-output evidence remain available in the [archived source](https://github.com/HyperGAN/arete-particle-sliders/tree/6ec2e7199c31bfd22876fa6312db02bb388a3180).
+
+The native Arete package provides the core merge command for compatible trained RAWs. See its [installation and inference instructions](native-candidate/README.md).

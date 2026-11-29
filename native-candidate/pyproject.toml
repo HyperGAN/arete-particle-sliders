@@ -17,16 +17,22 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 test = ["pytest>=8"]
 
 [project.scripts]
-arete-native-slider = "arete_native.cli:main"
+arete-native-slider = "arete_native_merge.cli:main"
 
 [project.entry-points."particle_sliders.response_backends"]
 arete_native = "arete_native.lifecycle:TRAINING"
 
 [project.entry-points."particle_sliders.inference_backends"]
 arete_native = "arete_native.lifecycle:INFERENCE"
+
+[project.entry-points."particle_sliders.merge_backends"]
+"arete-llm" = "arete_native_merge.merge:merge"
+"arete" = "arete_native_merge.merge:merge"
+"arete-particle-sliders" = "arete_native_merge.merge:merge"
 
 [tool.setuptools.packages.find]
 where = ["src"]

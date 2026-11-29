@@ -145,3 +145,13 @@ The code publication itself is separate from later retained training/measurement
 Use the [current guide](../docs/finished-output-learning-rates.md) for exact rates,
 source-bound artifact limits, fresh versus restore and completed comparisons.
 No ordinary hosted Generate or released weights are claimed.
+
+## Merge Arete native adapters
+
+Install this package with `pip install ".[merge]"`. Create one safetensors file containing the independently routed sources and their signed strengths.
+
+```sh
+particle-slider-merge --model arete-llm --slider first.pt 0.75 --slider second.pt -0.4 --out merged.safetensors
+```
+
+Pass the result to the usual `arete-native-slider generate --artifact merged.safetensors` command with its local options, request and output. Historical RAW files require their original installed backend and base. Outer strength zero bypasses the merged effect. This exact representation retains the native parameter banks and uses approximately their combined storage.
