@@ -30,7 +30,7 @@ are used; no older/different model fallback. Only the same304 language attention
 Linears are adapted. Vision, MLPs, embeddings, recurrent/convolution parameters,
 normalizations and output head stay frozen.
 
-Shared core 0.15.2 at `ec1161f5d74481be3540cb0dfa63d0e8f8b54e90` owns the ParticleGAN 0.11.1 game,
+Shared core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` owns the ParticleGAN 0.16.0 stock Unified v17 game,
 optimizers, exact FULL/RNG/optimizer restoration and native RAW artifacts. The
 product explicitly declares `penalty_input_domain='continuous'`; the training
 response is the complete final native AR-token5120 state, with the same frozen
@@ -80,11 +80,11 @@ all actual distribution versions. The original prospective runtime plan is
 retained as a clearly historical [snapshot](https://github.com/HyperGAN/arete-particle-sliders/blob/6ec2e7199c31bfd22876fa6312db02bb388a3180/native-candidate/evidence/runtime-plan-before-qualification.json).
 Use a separate compatible environment; do not upgrade or relabel historical
 prefixes. No old CPU cases/proofs need replaying merely for publication.
-The source validator checks the installed core 0.15.2 API file hashes.
+The source validator checks the installed core 0.16.0 API file hashes.
 Install from this checkout in a fresh Python 3.12 environment.
 
 ```sh
-python -m pip install 'torch==2.9.1' 'particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@ec1161f5d74481be3540cb0dfa63d0e8f8b54e90#subdirectory=packages/particle-sliders-core' './native-candidate'
+python -m pip install 'torch>=2.13,<3' 'particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core' './native-candidate'
 ```
 
 This is a public installation recipe, not an instruction to rerun already
