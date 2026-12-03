@@ -1,7 +1,7 @@
 # Native Arete
 
-The separate `arete_native` package installs Particle Sliders core 0.15.2
-and ParticleGAN 0.11.1. It supports full-width 5120 continuous responses and
+The separate `arete_native` package installs Particle Sliders core 0.16.0
+and stock Unified v17 from ParticleGAN 0.16.0. It supports full-width 5120 continuous responses and
 explicit scoped initialization. Use the original source and dependency pins
 for saved checkpoints and exports from earlier cohorts.
 
