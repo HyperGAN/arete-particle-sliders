@@ -23,6 +23,11 @@ class Construction:
     initialization_json: str | None = None
 
 
+def paired_identity():
+    from .contracts import PAIRED, PAIRED_CORE
+    return dict(formulation=PAIRED, core_revision=PAIRED_CORE, integration_source_sha256=file_hash(__file__))
+
+
 def source_identity():
     return {"core_revision": CORE_REVISION, "product_source_profile": SOURCE_PROFILE,
             "initialization_policy": INITIALIZATION_POLICY,
@@ -68,6 +73,13 @@ def policies(adapter, critic, seed):
 
 
 def validate_receipt(value, *, cohort):
+    from .contracts import PAIRED, PAIRED_INIT
+    if value.get("formulation") == PAIRED:
+        if (value.get("policy") != PAIRED_INIT or value.get("source_identity") != paired_identity()
+                or value.get("cohort_id") != cohort or value.get("particlegan", {}).get("version") != "0.16.2"
+                or value.get("completed_steps") != 0 or value.get("restored_from") is not None):
+            raise ValueError("Paired initialization must match the original fresh source and cohort")
+        return InitializationReceipt(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False))
     receipt = InitializationReceipt(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False))
     import particle_sliders.initialization as shared
     shared_source = Path(shared.__file__)
@@ -90,6 +102,14 @@ def initialize_owned(adapter, critic, construction, options):
     if (not isinstance(construction, Construction) or construction.mode not in {"fresh", "resume"}
             or construction.options_sha256 != digest(options)):
         raise ValueError("use open_training with explicit fresh/restore intent before optimizer construction")
+    from .contracts import PAIRED
+    if options.get("source_profile") == PAIRED:
+        from particle_sliders.anima_v2 import initialize_fresh
+        if construction.mode == "resume":
+            return validate_receipt(json.loads(construction.initialization_json), cohort=construction.cohort)
+        result = initialize_fresh(adapter, critic, seed=options.get("seed", 7), particles=adapter.particles,
+                                  cohort_id=construction.cohort, source_identity=paired_identity())
+        return validate_receipt(result, cohort=construction.cohort)
     scopes = policies(adapter, critic, options.get("seed", 7))
     if construction.mode == "fresh":
         if construction.initialization_json is not None:
@@ -128,7 +148,7 @@ def construction_for(config, packet):
     if packet["schema"] != TRAINING or packet["manifest"]["config"] != config.as_dict():
         raise ValueError("resume requires the exact new-cohort training packet/config")
     game = packet["payload"]["game"]
-    if game["config"].get("pg_version") != "0.16.0":
+    if game["config"].get("pg_version") != config.options["pg_version"]:
         raise ValueError("historical PG packets retain their original source; no migration")
     value = deepcopy(game["config"]["backend"]["fresh_initialization"])
     receipt = validate_receipt(value, cohort=config.cohort)

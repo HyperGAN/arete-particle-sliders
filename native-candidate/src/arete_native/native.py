@@ -69,9 +69,10 @@ class _LanguageHost(nn.Module):
 
 class NativeResponse(ARLastHiddenResponseAdapter):
     family='arete-native_full_native_final_token'
-    def __init__(self,runtime,*,checkpointing=False):
+    def __init__(self,runtime,*,checkpointing=False,paired=False):
+        self.paired = paired
         self.runtime=runtime;self.native_model=runtime.model;self.tokenizer=runtime.tokenizer
-        self.slider=AreteSlider(runtime.model,trainable_device=runtime.trainable_device)
+        self.slider=AreteSlider(runtime.model,trainable_device=runtime.trainable_device,paired=paired)
         identity=deepcopy(runtime.identity)
         identity['native_product_sources']={p.name:file_hash(p)for p in sorted(Path(__file__).parent.iterdir())
             if p.is_file()and p.suffix in('.py','.json')}
@@ -79,7 +80,7 @@ class NativeResponse(ARLastHiddenResponseAdapter):
         try:
             super().__init__(_LanguageHost(runtime.model),self.slider,model_identity=identity,
                 checkpoint_modules=tuple(runtime.model.model.language_model.layers)if checkpointing else(),
-                pg_source_profile='release-0.16.0',penalty_input_domain='continuous')
+                pg_source_profile=('release-0.16.2' if paired else 'release-0.16.0'),penalty_input_domain='continuous')
         except BaseException as primary:_restore_all([self.slider.close,runtime.close],primary=primary);raise
 
     def _hidden(self,ids):
@@ -102,8 +103,9 @@ class NativeResponse(ARLastHiddenResponseAdapter):
         return self._response(tuple(ids),scale=strength).detach().clone()
 
     def metadata(self):
-        from .contracts import SOURCE_PROFILE,INITIALIZATION_POLICY,WEIGHT_POLICY
-        return dict(super().metadata(),source_profile=SOURCE_PROFILE,initialization_policy=INITIALIZATION_POLICY,
+        from .contracts import SOURCE_PROFILE,INITIALIZATION_POLICY,WEIGHT_POLICY,PAIRED,PAIRED_INIT
+        return dict(super().metadata(),source_profile=PAIRED if self.paired else SOURCE_PROFILE,
+            initialization_policy=PAIRED_INIT if self.paired else INITIALIZATION_POLICY,
             fresh_initialization=self.fresh_initialization,weight_policy=WEIGHT_POLICY,
             placement=deepcopy(self.runtime.placement),native_full_width=self.native_model.config.text_config.hidden_size)
 

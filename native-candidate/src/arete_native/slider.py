@@ -17,7 +17,7 @@ class AreteSlider(nn.Module):
     copies stay differentiable; no hidden coordinates or bank copies are cut.
     """
     @atomic_attachment('model')
-    def __init__(self,model,*,trainable_device):
+    def __init__(self,model,*,trainable_device,paired=False):
         super().__init__()
         if any(hasattr(m,'_arete_native_owner')for m in model.modules()):raise ValueError('Arete already attached')
         plan=native_attention_targets(model)
@@ -25,10 +25,15 @@ class AreteSlider(nn.Module):
         self._grad=[(p,p.requires_grad)for p in model.parameters()]
         model.eval().requires_grad_(False)
         # Historical Arete law is unit Normal, deliberately not Sophon's std0.1.
-        self.particles=nn.Parameter(torch.randn(128,4,device=trainable_device,dtype=torch.float32))
+        if paired:
+            from particle_sliders.anima_v2 import Cycle28Projection, shared_particles
+            self.particles = shared_particles(device=trainable_device)
+        else:
+            self.particles = nn.Parameter(torch.randn(128,4,device=trainable_device,dtype=torch.float32))
         self.projections=nn.ModuleList();self._hosts=[];self.target_names=tuple(plan)
         for name,host in plan.items():
-            projection=TinyParticleProjection(name,host,self.particles,8,8.).float().to(trainable_device)
+            projection = (Cycle28Projection(name, host, self.particles) if paired else
+                          TinyParticleProjection(name,host,self.particles,8,8.).float().to(trainable_device))
             object.__setattr__(host,'_arete_native_owner',self)
             self.projections.append(projection);self._hosts.append((host,projection,host.forward))
         self.closed=False

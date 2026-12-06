@@ -1,5 +1,10 @@
 # Arete native Particle Sliders
 
+Fresh native jobs use the Anima V2 paired recipe with ParticleGAN 0.16.2, sigma 0.15 and RAW weights. Every native hybrid attention projection shares the rank-16, alpha-8, width-96 branch geometry and one 256 × 4 cloud. Both ordinary attention and the recurrent attention layers use their actual local projection shapes. The width-128 spectrally normalized critic observes the matched target and neutral for each last-token response. Use `examples/native-config.json` with the model and data paths, or call `arete_native.lifecycle.training_config(cohort, **options)`. The reduced native CPU test checks two updates, exact FULL continuation and RAW replay. The measured pretrained learning rates below belong to the [earlier source-locked cohort](https://github.com/HyperGAN/arete-particle-sliders/tree/a31e229556566418d097c4c68f761aeec5238ca3).
+
+## Earlier native results
+
+
 This separate `arete_native` project implements the full native Arete27B
 training/RAW/finished-text route. **Nine distinct tiny native CPU software cases
 are Root-adopted: eight retained passes plus one corrected generation case.**

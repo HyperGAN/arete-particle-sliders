@@ -4,6 +4,9 @@ import json
 import math
 from pathlib import Path
 
+PAIRED_CORE='8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03'
+PAIRED='anima-2b-v2'
+PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
 CORE_REVISION='317e0c1c1a234db5d440ab3fad97f50b62e0a04b'
 BACKEND='arete_native'
 SOURCE_PROFILE='arete-native5120-unified-v17-explicit-placement-fresh-v1'
@@ -18,7 +21,16 @@ DEFAULTS=dict(rank=8,particles=128,particle_dim=4,response_width=5120,base_preci
 def digest(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 def file_hash(path):
     with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
-def architecture(options):return {key:options.get(key,value)for key,value in DEFAULTS.items()}
+def architecture(options):
+    paired = options.get("formulation", options.get("source_profile")) == PAIRED
+    defaults = dict(DEFAULTS, formulation=PAIRED, rank=16, particles=256) if paired else DEFAULTS
+    return {key: options.get(key, value) for key, value in defaults.items()}
+
+def profile_options(options):
+    if architecture(options).get("formulation") == PAIRED:
+        return PAIRED, PAIRED_INIT, "0.16.2", "release-0.16.2"
+    return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.16.0", "release-0.16.0"
+
 
 
 def single_placement(device='cpu'):
@@ -59,22 +71,24 @@ def rate_overrides(options):
 
 def validate_profile(options):
     if(options.get('source_profile'),options.get('initialization_policy'),options.get('pg_version'),
-        options.get('pg_source_profile'),options.get('penalty_input_domain'))!=(SOURCE_PROFILE,INITIALIZATION_POLICY,'0.16.0','release-0.16.0','continuous'):
-        raise ValueError('explicit new Arete native fresh-init/continuous native profile required')
+        options.get('pg_source_profile'),options.get('penalty_input_domain'))!=(*profile_options(options),'continuous'):
+        raise ValueError('explicit matching native source, initialization and continuous PG profile required')
     if 'ema_decay'not in options or options['ema_decay']is not None or options.get('ema')is not None:
         raise ValueError('explicit ema_decay=None required; all weight EMA refused')
     rate_overrides(options)
 
 
 def validate_native_options(options,*,training=False):
-    allowed={'model_dir','placement'}|set(DEFAULTS)
+    allowed={'model_dir','placement','formulation'}|set(DEFAULTS)
     if training:allowed|={'training_file','max_tokens','enable_thinking','steps','batch','seed','ema_decay','source_profile',
         'initialization_policy','pg_version','pg_source_profile','penalty_input_domain','lr','d_lr_mult','prior_lr_mult'}
+    if options.get("formulation") not in (None, PAIRED):
+        raise ValueError("Unknown native training formulation")
     if set(options)-allowed:raise ValueError('unknown Arete native option; use literal common rates and explicit placement')
     if training:validate_profile(options)
     arch=architecture(options)
-    if (arch['rank'],arch['particles'],arch['particle_dim'])!=(8,128,4)or any(type(arch[key])is not int for key in('rank','particles','particle_dim')):
-        raise ValueError('preserve actual shared128x4/rank8 architecture')
+    if (arch['rank'],arch['particles'],arch['particle_dim'])!=((16,256,4) if arch.get('formulation')==PAIRED else (8,128,4))or any(type(arch[key])is not int for key in('rank','particles','particle_dim')):
+        raise ValueError('native projection and particle dimensions must match the selected source profile')
     if type(arch['response_width'])is not int or arch['response_width']<1 or arch['base_precision']not in('float32','bfloat16')or type(arch['checkpointing'])is not bool:
         raise ValueError('full positive native response width and unquantized FP32/BF16 required')
     root=Path(options.get('model_dir',''))
@@ -91,7 +105,19 @@ def validate_native_options(options,*,training=False):
         if not isinstance(options.get('training_file'),str)or not Path(options['training_file']).is_file():raise ValueError('matched local training_file required')
 
 
-def validate_installed_core():
+def validate_installed_core(paired=False):
+    if paired:
+        from importlib import metadata
+        from particle_sliders import anima_v2
+        if metadata.version("particlegan") != "0.16.2":
+            raise ValueError("Anima V2 requires ParticleGAN 0.16.2")
+        root = Path(anima_v2.__file__).parent
+        lock = json.loads(Path(__file__).with_name("paired_core.json").read_text())
+        if lock["commit"] != PAIRED_CORE or any(file_hash(root / name) != expected
+                                                for name, expected in lock["modules"].items()):
+            raise ValueError("Anima V2 core contents differ from the pinned release")
+        return
+
     from importlib import metadata
     lock=json.loads(Path(__file__).with_name('current_core.json').read_text());dist=metadata.distribution('particle-sliders-core')
     if dist.version!=lock['version']or lock['commit']!=CORE_REVISION:raise ValueError('exact current core0.16.0 source cohort required')

@@ -1,6 +1,6 @@
 {
-  "backend": "arete_native95",
-  "cohort": "arete-native095-first-unoptimized-v1",
+  "backend": "arete_native",
+  "cohort": "arete-native-anima-v2",
   "options": {
     "model_dir": "/ABSOLUTE/STAGED/Arete-27B",
     "training_file": "/ABSOLUTE/rows.jsonl",
@@ -9,10 +9,10 @@
       "device": "cpu",
       "trainable_device": "cpu"
     },
-    "source_profile": "arete-native5120-unified-v17-explicit-placement-fresh-v1",
-    "initialization_policy": "arete-kaiming-RMS-QR-zero-up-bank-R2-std1-v1",
-    "pg_version": "0.16.0",
-    "pg_source_profile": "release-0.16.0",
+    "source_profile": "anima-2b-v2",
+    "initialization_policy": "anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1",
+    "pg_version": "0.16.2",
+    "pg_source_profile": "release-0.16.2",
     "penalty_input_domain": "continuous",
     "ema_decay": null,
     "steps": 128,
