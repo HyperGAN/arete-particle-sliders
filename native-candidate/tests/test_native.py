@@ -451,3 +451,30 @@ def test_adaptive_core_rejects_unverified_bytes(tmp_path):
         archive.writestr("particle_sliders/adaptive_steering.py", b"X" * 10329)
     with pytest.raises(ValueError, match="source checksum differs"):
         load_steering_core(wheel)
+
+
+def test_paired_fresh_and_raw_and_full_restore(setup):
+    legacy, _ = setup
+    options = dict(legacy.options, source_profile=c.PAIRED, initialization_policy=c.PAIRED_INIT,
+                   pg_version="0.16.2", pg_source_profile="release-0.16.2")
+    config = SessionConfig(c.BACKEND, "reduced-native-arete-paired", **options)
+    with current.open_training(config) as session:
+        native = session.game.backend
+        assert len(native.slider.projections) == 19
+        assert session.game.signature["formulation"]["rank"] == 16
+        assert native.fresh_initialization["formulation"] == c.PAIRED
+        session.train(stop_after=1)
+        full = session.checkpoint()
+        session.train()
+        trained = native.response(ids=[1, 3], strength=1.)
+        zero = native.response(ids=[1, 3], strength=0.)
+        assert not torch.equal(trained, zero)
+        raw = session.export_inference(selection="raw")
+    with current.open_training(config, resume=full) as resumed:
+        resumed.train()
+        assert torch.equal(trained, resumed.game.backend.response(ids=[1, 3], strength=1.))
+    with open_inference(raw, backend=current.INFERENCE, operation="response", options={
+        "model_dir": options["model_dir"], "placement": options["placement"],
+    }) as restored:
+        assert torch.equal(trained, restored.response(ids=[1, 3], strength=1.))
+        assert torch.equal(zero, restored.response(ids=[1, 3], strength=0.))
