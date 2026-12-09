@@ -456,7 +456,7 @@ def test_adaptive_core_rejects_unverified_bytes(tmp_path):
 def test_paired_fresh_and_raw_and_full_restore(setup):
     legacy, _ = setup
     options = dict(legacy.options, source_profile=c.PAIRED, initialization_policy=c.PAIRED_INIT,
-                   pg_version="0.16.2", pg_source_profile="release-0.16.2")
+                   pg_version="0.17.0", pg_source_profile="release-0.17.0")
     config = SessionConfig(c.BACKEND, "reduced-native-arete-paired", **options)
     with current.open_training(config) as session:
         native = session.game.backend

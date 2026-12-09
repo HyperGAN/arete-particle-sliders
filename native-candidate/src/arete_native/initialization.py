@@ -73,10 +73,10 @@ def policies(adapter, critic, seed):
 
 
 def validate_receipt(value, *, cohort):
-    from .contracts import PAIRED, PAIRED_INIT
+    from .contracts import PAIRED, PAIRED_INIT, PAIRED_PG_VERSION
     if value.get("formulation") == PAIRED:
         if (value.get("policy") != PAIRED_INIT or value.get("source_identity") != paired_identity()
-                or value.get("cohort_id") != cohort or value.get("particlegan", {}).get("version") != "0.16.2"
+                or value.get("cohort_id") != cohort or value.get("particlegan", {}).get("version") != PAIRED_PG_VERSION
                 or value.get("completed_steps") != 0 or value.get("restored_from") is not None):
             raise ValueError("Paired initialization must match the original fresh source and cohort")
         return InitializationReceipt(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False))

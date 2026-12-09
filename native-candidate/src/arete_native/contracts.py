@@ -4,8 +4,10 @@ import json
 import math
 from pathlib import Path
 
-PAIRED_CORE='8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03'
+PAIRED_CORE='123a1c9f7d37f85d3098b4735a225f8c3a0e6a26'
 PAIRED='anima-2b-v2'
+PAIRED_PG_VERSION = "0.17.0"
+PAIRED_PG_SOURCE_PROFILE = f"release-{PAIRED_PG_VERSION}"
 PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
 CORE_REVISION='317e0c1c1a234db5d440ab3fad97f50b62e0a04b'
 BACKEND='arete_native'
@@ -28,7 +30,7 @@ def architecture(options):
 
 def profile_options(options):
     if architecture(options).get("formulation") == PAIRED:
-        return PAIRED, PAIRED_INIT, "0.16.2", "release-0.16.2"
+        return PAIRED, PAIRED_INIT, PAIRED_PG_VERSION, PAIRED_PG_SOURCE_PROFILE
     return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.16.0", "release-0.16.0"
 
 
@@ -109,8 +111,8 @@ def validate_installed_core(paired=False):
     if paired:
         from importlib import metadata
         from particle_sliders import anima_v2
-        if metadata.version("particlegan") != "0.16.2":
-            raise ValueError("Anima V2 requires ParticleGAN 0.16.2")
+        if metadata.version("particlegan") != PAIRED_PG_VERSION:
+            raise ValueError(f"Anima V2 requires ParticleGAN {PAIRED_PG_VERSION}")
         root = Path(anima_v2.__file__).parent
         lock = json.loads(Path(__file__).with_name("paired_core.json").read_text())
         if lock["commit"] != PAIRED_CORE or any(file_hash(root / name) != expected
