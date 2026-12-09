@@ -1,6 +1,6 @@
 # Arete native Particle Sliders
 
-Fresh native jobs use the Anima V2 paired recipe with ParticleGAN 0.16.2, sigma 0.15 and RAW weights. Every native hybrid attention projection shares the rank-16, alpha-8, width-96 branch geometry and one 256 × 4 cloud. Both ordinary attention and the recurrent attention layers use their actual local projection shapes. The width-128 spectrally normalized critic observes the matched target and neutral for each last-token response. Use `examples/native-config.json` with the model and data paths, or call `arete_native.lifecycle.training_config(cohort, **options)`. The reduced native CPU test checks two updates, exact FULL continuation and RAW replay. The measured pretrained learning rates below belong to the [earlier source-locked cohort](https://github.com/HyperGAN/arete-particle-sliders/tree/a31e229556566418d097c4c68f761aeec5238ca3).
+Fresh native jobs use the Anima V2 paired recipe with ParticleGAN 0.17.0, sigma 0.15 and RAW weights. Every native hybrid attention projection shares the rank-16, alpha-8, width-96 branch geometry and one 256 × 4 cloud. Both ordinary attention and the recurrent attention layers use their actual local projection shapes. The width-128 spectrally normalized critic observes the matched target and neutral for each last-token response. Use `examples/native-config.json` with the model and data paths, or call `arete_native.lifecycle.training_config(cohort, **options)`. The reduced native CPU test checks two updates, exact FULL continuation and RAW replay. The measured pretrained learning rates below belong to the [earlier source-locked cohort](https://github.com/HyperGAN/arete-particle-sliders/tree/a31e229556566418d097c4c68f761aeec5238ca3).
 
 ## Earlier native results
 
@@ -35,14 +35,14 @@ are used; no older/different model fallback. Only the same304 language attention
 Linears are adapted. Vision, MLPs, embeddings, recurrent/convolution parameters,
 normalizations and output head stay frozen.
 
-Shared core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` owns the ParticleGAN 0.16.0 stock Unified v17 game,
+In the earlier rank-8 cohort, shared core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` owns the ParticleGAN 0.16.0 stock Unified v17 game,
 optimizers, exact FULL/RNG/optimizer restoration and native RAW artifacts. The
 product explicitly declares `penalty_input_domain='continuous'`; the training
 response is the complete final native AR-token5120 state, with the same frozen
 neutral state plus four native context coordinates as conditioning. No width
 projection, truncation, field reshape, readout substitute or custom loss occurs.
 
-The new shared routed implementation is explicit in its own source/profile;
+That cohort’s routed implementation is explicit in its own source/profile;
 there is no dependency on removed historical Fibo/HNDL helpers. It preserves
 rank8/alpha8, one original128×4 bank, Kaiming down/zero-up and Arete's original
 unit-Normal bank law. This is a new cohort, not a compatibility claim for old
@@ -85,12 +85,16 @@ all actual distribution versions. The original prospective runtime plan is
 retained as a clearly historical [snapshot](https://github.com/HyperGAN/arete-particle-sliders/blob/6ec2e7199c31bfd22876fa6312db02bb388a3180/native-candidate/evidence/runtime-plan-before-qualification.json).
 Use a separate compatible environment; do not upgrade or relabel historical
 prefixes. No old CPU cases/proofs need replaying merely for publication.
-The source validator checks the installed core 0.16.0 API file hashes.
-Install from this checkout in a fresh Python 3.12 environment.
+Install the current paired runtime from the repository root in a fresh
+Python 3.12 environment. The subproject pins ParticleGAN 0.17.0 and its
+shared core commit and verifies the installed core source hashes.
 
 ```sh
-python -m pip install 'torch>=2.13,<3' 'particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core' './native-candidate'
+python -m pip install ./native-candidate
 ```
+
+Open source-bound FULL and RAW files with the revision and pins that produced
+them. [ParticleGAN 0.16.2 paired runtime](https://github.com/HyperGAN/arete-particle-sliders/tree/dcc07718fedddd3d4e37b72b5c31915510e892ce/native-candidate)
 
 This is a public installation recipe, not an instruction to rerun already
 completed qualification or to allocate the full pretrained model. The actual

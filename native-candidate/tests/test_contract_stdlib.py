@@ -56,7 +56,7 @@ class ContractChecks(unittest.TestCase):
         out=io.StringIO()
         with contextlib.redirect_stdout(out):main(['check'])
         value=json.loads(out.getvalue())
-        self.assertEqual(value['native_width'],5120);self.assertEqual(value['PG'],'0.16.0');self.assertIsNone(value['ema_decay'])
+        self.assertEqual(value['native_width'],5120);self.assertEqual(value['PG'],'0.17.0');self.assertIsNone(value['ema_decay'])
         self.assertFalse(value['pretrained_qualified']);self.assertNotIn('torch',sys.modules)
 
 if __name__=='__main__':unittest.main()

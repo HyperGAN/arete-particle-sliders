@@ -7,7 +7,7 @@ from torch import nn
 from particle_sliders.audio import ARLastHiddenResponseAdapter
 from particle_sliders.restoration import _restore_all
 from . import host_source as host
-from .contracts import MODEL,REVISION,architecture,file_hash,validate_placement
+from .contracts import MODEL, PAIRED_PG_SOURCE_PROFILE, REVISION, architecture, file_hash, validate_placement
 from .slider import AreteSlider
 from .targets import native_attention_targets
 
@@ -80,7 +80,7 @@ class NativeResponse(ARLastHiddenResponseAdapter):
         try:
             super().__init__(_LanguageHost(runtime.model),self.slider,model_identity=identity,
                 checkpoint_modules=tuple(runtime.model.model.language_model.layers)if checkpointing else(),
-                pg_source_profile=('release-0.16.2' if paired else 'release-0.16.0'),penalty_input_domain='continuous')
+                pg_source_profile=(PAIRED_PG_SOURCE_PROFILE if paired else 'release-0.16.0'),penalty_input_domain='continuous')
         except BaseException as primary:_restore_all([self.slider.close,runtime.close],primary=primary);raise
 
     def _hidden(self,ids):

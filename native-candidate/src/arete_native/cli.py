@@ -13,8 +13,8 @@ def main(argv=None):
     render.add_argument('--request',required=True);render.add_argument('--output',required=True)
     args=parser.parse_args(argv)
     if args.command=='check':
-        from .contracts import BACKEND,PAIRED_CORE,PAIRED,PAIRED_INIT
-        print(json.dumps(dict(backend=BACKEND,core=PAIRED_CORE,PG='0.16.2',source_profile=PAIRED,
+        from .contracts import BACKEND,PAIRED_CORE,PAIRED,PAIRED_INIT,PAIRED_PG_VERSION
+        print(json.dumps(dict(backend=BACKEND,core=PAIRED_CORE,PG=PAIRED_PG_VERSION,source_profile=PAIRED,
             initialization_policy=PAIRED_INIT,selection='raw',ema_decay=None,native_width=5120,
             placement='explicit single or two CUDA native module map; no auto/balanced',pretrained_qualified=False),indent=2));return
     if args.command=='train':
