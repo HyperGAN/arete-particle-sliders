@@ -7,7 +7,7 @@ from torch import nn
 from particle_sliders.audio import ARLastHiddenResponseAdapter
 from particle_sliders.restoration import _restore_all
 from . import host_source as host
-from .contracts import MODEL, PAIRED_PG_SOURCE_PROFILE, REVISION, architecture, file_hash, validate_placement
+from .contracts import MODEL, PAIRED_PG_SOURCE_PROFILE, PAIRED_PROFILES, REVISION, architecture, file_hash, validate_placement
 from .slider import AreteSlider
 from .targets import native_attention_targets
 
@@ -69,10 +69,11 @@ class _LanguageHost(nn.Module):
 
 class NativeResponse(ARLastHiddenResponseAdapter):
     family='arete-native_full_native_final_token'
-    def __init__(self,runtime,*,checkpointing=False,paired=False):
-        self.paired = paired
+    def __init__(self,runtime,*,checkpointing=False,profile=None):
+        self.profile = profile
+        self.paired = paired = profile in PAIRED_PROFILES
         self.runtime=runtime;self.native_model=runtime.model;self.tokenizer=runtime.tokenizer
-        self.slider=AreteSlider(runtime.model,trainable_device=runtime.trainable_device,paired=paired)
+        self.slider=AreteSlider(runtime.model,trainable_device=runtime.trainable_device,profile=profile)
         identity=deepcopy(runtime.identity)
         identity['native_product_sources']={p.name:file_hash(p)for p in sorted(Path(__file__).parent.iterdir())
             if p.is_file()and p.suffix in('.py','.json')}
@@ -103,9 +104,9 @@ class NativeResponse(ARLastHiddenResponseAdapter):
         return self._response(tuple(ids),scale=strength).detach().clone()
 
     def metadata(self):
-        from .contracts import SOURCE_PROFILE,INITIALIZATION_POLICY,WEIGHT_POLICY,PAIRED,PAIRED_INIT
-        return dict(super().metadata(),source_profile=PAIRED if self.paired else SOURCE_PROFILE,
-            initialization_policy=PAIRED_INIT if self.paired else INITIALIZATION_POLICY,
+        from .contracts import WEIGHT_POLICY,profile_options
+        profile,init_policy,_,_=profile_options(dict(source_profile=self.profile))
+        return dict(super().metadata(),source_profile=profile,initialization_policy=init_policy,
             fresh_initialization=self.fresh_initialization,weight_policy=WEIGHT_POLICY,
             placement=deepcopy(self.runtime.placement),native_full_width=self.native_model.config.text_config.hidden_size)
 

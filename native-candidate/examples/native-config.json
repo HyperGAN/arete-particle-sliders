@@ -1,6 +1,6 @@
 {
   "backend": "arete_native",
-  "cohort": "arete-native-anima-v2",
+  "cohort": "arete-native-joint2",
   "options": {
     "model_dir": "/ABSOLUTE/STAGED/Arete-27B",
     "training_file": "/ABSOLUTE/rows.jsonl",
@@ -9,8 +9,8 @@
       "device": "cpu",
       "trainable_device": "cpu"
     },
-    "source_profile": "anima-2b-v2",
-    "initialization_policy": "anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1",
+    "source_profile": "particle-joint2-r16-v1",
+    "initialization_policy": "joint2-fresh-downU-sqrt5-bankR2std1-otherKEEP-v1",
     "pg_version": "0.17.0",
     "pg_source_profile": "release-0.17.0",
     "penalty_input_domain": "continuous",

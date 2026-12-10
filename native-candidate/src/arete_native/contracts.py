@@ -4,11 +4,17 @@ import json
 import math
 from pathlib import Path
 
-PAIRED_CORE='123a1c9f7d37f85d3098b4735a225f8c3a0e6a26'
+# Every paired profile runs on core 0.17.0 at 81cd83fc (joint2_core.json). Its
+# anima_v2 and anima_v2_game modules are byte-identical to the earlier 123a1c9f
+# lock (paired_core.json); only reference.py changed between the two commits.
+PAIRED_CORE='81cd83fc80f8518b1f8a2ea3ee9d93ac8005af28'
+JOINT2='particle-joint2-r16-v1'
+JOINT2_INIT='joint2-fresh-downU-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED='anima-2b-v2'
+PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
+PAIRED_PROFILES=(JOINT2,PAIRED)
 PAIRED_PG_VERSION = "0.17.0"
 PAIRED_PG_SOURCE_PROFILE = f"release-{PAIRED_PG_VERSION}"
-PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
 CORE_REVISION='317e0c1c1a234db5d440ab3fad97f50b62e0a04b'
 BACKEND='arete_native'
 SOURCE_PROFILE='arete-native5120-unified-v17-explicit-placement-fresh-v1'
@@ -24,13 +30,15 @@ def digest(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separato
 def file_hash(path):
     with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def architecture(options):
-    paired = options.get("formulation", options.get("source_profile")) == PAIRED
-    defaults = dict(DEFAULTS, formulation=PAIRED, rank=16, particles=256) if paired else DEFAULTS
+    profile = options.get("formulation", options.get("source_profile"))
+    paired = profile in PAIRED_PROFILES
+    defaults = dict(DEFAULTS, formulation=profile, rank=16, particles=256) if paired else DEFAULTS
     return {key: options.get(key, value) for key, value in defaults.items()}
 
 def profile_options(options):
-    if architecture(options).get("formulation") == PAIRED:
-        return PAIRED, PAIRED_INIT, PAIRED_PG_VERSION, PAIRED_PG_SOURCE_PROFILE
+    profile = architecture(options).get("formulation")
+    if profile in PAIRED_PROFILES:
+        return profile, JOINT2_INIT if profile == JOINT2 else PAIRED_INIT, PAIRED_PG_VERSION, PAIRED_PG_SOURCE_PROFILE
     return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.16.0", "release-0.16.0"
 
 
@@ -84,12 +92,12 @@ def validate_native_options(options,*,training=False):
     allowed={'model_dir','placement','formulation'}|set(DEFAULTS)
     if training:allowed|={'training_file','max_tokens','enable_thinking','steps','batch','seed','ema_decay','source_profile',
         'initialization_policy','pg_version','pg_source_profile','penalty_input_domain','lr','d_lr_mult','prior_lr_mult'}
-    if options.get("formulation") not in (None, PAIRED):
+    if options.get("formulation") not in (None, *PAIRED_PROFILES):
         raise ValueError("Unknown native training formulation")
     if set(options)-allowed:raise ValueError('unknown Arete native option; use literal common rates and explicit placement')
     if training:validate_profile(options)
     arch=architecture(options)
-    if (arch['rank'],arch['particles'],arch['particle_dim'])!=((16,256,4) if arch.get('formulation')==PAIRED else (8,128,4))or any(type(arch[key])is not int for key in('rank','particles','particle_dim')):
+    if (arch['rank'],arch['particles'],arch['particle_dim'])!=((16,256,4) if arch.get('formulation') in PAIRED_PROFILES else (8,128,4))or any(type(arch[key])is not int for key in('rank','particles','particle_dim')):
         raise ValueError('native projection and particle dimensions must match the selected source profile')
     if type(arch['response_width'])is not int or arch['response_width']<1 or arch['base_precision']not in('float32','bfloat16')or type(arch['checkpointing'])is not bool:
         raise ValueError('full positive native response width and unquantized FP32/BF16 required')
@@ -107,17 +115,17 @@ def validate_native_options(options,*,training=False):
         if not isinstance(options.get('training_file'),str)or not Path(options['training_file']).is_file():raise ValueError('matched local training_file required')
 
 
-def validate_installed_core(paired=False):
-    if paired:
+def validate_installed_core(profile=None):
+    if profile in PAIRED_PROFILES:
         from importlib import metadata
-        from particle_sliders import anima_v2
+        from particle_sliders import joint2
         if metadata.version("particlegan") != PAIRED_PG_VERSION:
-            raise ValueError(f"Anima V2 requires ParticleGAN {PAIRED_PG_VERSION}")
-        root = Path(anima_v2.__file__).parent
-        lock = json.loads(Path(__file__).with_name("paired_core.json").read_text())
+            raise ValueError(f"{profile} requires ParticleGAN {PAIRED_PG_VERSION}")
+        root = Path(joint2.__file__).parent
+        lock = json.loads(Path(__file__).with_name("joint2_core.json").read_text())
         if lock["commit"] != PAIRED_CORE or any(file_hash(root / name) != expected
                                                 for name, expected in lock["modules"].items()):
-            raise ValueError("Anima V2 core contents differ from the pinned release")
+            raise ValueError("Paired core contents differ from the pinned 0.17.0 release")
         return
 
     from importlib import metadata
