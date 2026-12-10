@@ -4,10 +4,10 @@ import json
 import math
 from pathlib import Path
 
-# Every paired profile runs on core 0.17.0 at 81cd83fc (joint2_core.json). Its
+# Every paired profile runs on core 0.17.0 at 0f72a7fd (joint2_core.json). Its
 # anima_v2 and anima_v2_game modules are byte-identical to the earlier 123a1c9f
 # lock (paired_core.json); only reference.py changed between the two commits.
-PAIRED_CORE='81cd83fc80f8518b1f8a2ea3ee9d93ac8005af28'
+PAIRED_CORE='0f72a7fdb1364dacead7807a03224cee807d760d'
 JOINT2='particle-joint2-r16-v1'
 JOINT2_INIT='joint2-fresh-downU-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED='anima-2b-v2'

@@ -25,18 +25,17 @@ class AreteSlider(nn.Module):
         self._grad=[(p,p.requires_grad)for p in model.parameters()]
         model.eval().requires_grad_(False)
         # Historical Arete law is unit Normal, deliberately not Sophon's std0.1.
-        from .contracts import JOINT2, PAIRED
+        from .contracts import PAIRED_PROFILES
         self.profile = profile
-        if profile == JOINT2:
-            # One bank and ONE shared mixing net, registered once on this owner.
-            from particle_sliders import joint2
-            self.particles = joint2.shared_particles(device=trainable_device)
-            self.net = joint2.shared_net(device=trainable_device)
-            build = lambda name, host: joint2.SharedNetProjection(name, host, self.particles, self.net)
-        elif profile == PAIRED:
-            from particle_sliders.anima_v2 import Cycle28Projection, shared_particles
-            self.particles = shared_particles(device=trainable_device)
-            build = lambda name, host: Cycle28Projection(name, host, self.particles)
+        if profile in PAIRED_PROFILES:
+            # One bank and (joint2) ONE shared mixing net, registered once on this owner.
+            from particle_sliders.paired_profiles import paired_profile
+            paired = paired_profile(profile)
+            self.particles, net = paired.bank(device=trainable_device)
+            nets = () if net is None else (net,)
+            if nets:
+                self.net = net
+            build = lambda name, host: paired.projection(name, host, self.particles, *nets)
         else:
             self.particles = nn.Parameter(torch.randn(128,4,device=trainable_device,dtype=torch.float32))
             build = lambda name, host: TinyParticleProjection(name,host,self.particles,8,8.).float().to(trainable_device)
