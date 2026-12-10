@@ -8,7 +8,7 @@ from particle_sliders.audio import AudioResponseCritic,audio_conditions
 from particle_sliders.response import ResponseBackend,ResponseCapabilities
 from particle_sliders.restoration import _restore_all
 from .contracts import (BACKEND,DEFAULTS,INITIALIZATION_POLICY,PROTOCOL,SOURCE_PROFILE,WEIGHT_POLICY,
-    JOINT2,PAIRED,profile_options,architecture,digest,rate_overrides,validate_native_options,validate_installed_core)
+    JOINT2,PAIRED_PROFILES,profile_options,architecture,digest,rate_overrides,validate_native_options,validate_installed_core)
 from .initialization import Construction,construction_for,initialize_owned,validate_receipt
 from .native import NativeRuntime,NativeResponse
 from .data import read_rows
@@ -64,18 +64,13 @@ def prepare_training(options,*,construction=None):
         with torch.random.fork_rng(devices=devices):
             from particle_sliders.field_critic import seed_initialization_rng
             seed_initialization_rng(options.get('seed',7),devices)
-            if profile == JOINT2:
-                from particle_sliders.joint2 import JointComparatorCritic, pair_condition
-                from particle_sliders.joint2_game import Joint2Game
-                cond = pair_condition(torch.cat([row.target for row in rows]), torch.cat([row.neutral for row in rows]))
-                critic = JointComparatorCritic(width).to(runtime.trainable_device)
-                engine = Joint2Game
-            elif profile == PAIRED:
-                from particle_sliders.anima_v2 import PairedFormCritic, pair_condition
-                from particle_sliders.anima_v2_game import AnimaV2Game
-                cond = pair_condition(torch.cat([row.target for row in rows]), torch.cat([row.neutral for row in rows]))
-                critic = PairedFormCritic(width).to(runtime.trainable_device)
-                engine = AnimaV2Game
+            if profile in PAIRED_PROFILES:
+                # Imported here: the unpaired source profile runs on core 317e0c1, which predates it.
+                from particle_sliders.paired_profiles import paired_conditions, paired_profile
+                paired = paired_profile(profile)
+                cond = paired_conditions(rows)
+                critic = paired.critic(width).to(runtime.trainable_device)
+                engine = paired.game
             else:
                 cond = audio_conditions(rows)
                 critic = AudioResponseCritic(width,cond.shape[1]).to(runtime.trainable_device)
