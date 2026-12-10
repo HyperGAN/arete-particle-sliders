@@ -8,7 +8,7 @@ from particle_sliders.audio import AudioResponseCritic,audio_conditions
 from particle_sliders.response import ResponseBackend,ResponseCapabilities
 from particle_sliders.restoration import _restore_all
 from .contracts import (BACKEND,DEFAULTS,INITIALIZATION_POLICY,PROTOCOL,SOURCE_PROFILE,WEIGHT_POLICY,
-    PAIRED,PAIRED_INIT,profile_options,architecture,digest,rate_overrides,validate_native_options,validate_installed_core)
+    JOINT2,PAIRED,profile_options,architecture,digest,rate_overrides,validate_native_options,validate_installed_core)
 from .initialization import Construction,construction_for,initialize_owned,validate_receipt
 from .native import NativeRuntime,NativeResponse
 from .data import read_rows
@@ -25,7 +25,7 @@ TEXT_CAPABILITIES=Capabilities('routed_particle_gan',render=True,render_outputs=
 
 
 def validate_training(options):
-    validate_native_options(options,training=True);validate_installed_core(options.get('source_profile') == PAIRED)
+    validate_native_options(options,training=True);validate_installed_core(options.get('source_profile'))
     validate_engine_domain((1,architecture(options)['response_width']),response_domain='continuous_vector',
         **engine_options(options))
 
@@ -42,7 +42,7 @@ def load_runtime(options):return NativeRuntime(options)
 
 def prepare_training(options,*,construction=None):
     validate_training(options)
-    paired = options.get("source_profile") == PAIRED
+    profile = options.get("source_profile")
     if not isinstance(construction,Construction)or construction.options_sha256!=digest(options)or construction.mode not in('fresh','resume'):
         raise ValueError('fresh/resume intent required before native allocation and optimizers')
     placement=options['placement']
@@ -55,7 +55,7 @@ def prepare_training(options,*,construction=None):
             from particle_sliders.field_critic import seed_initialization_rng
             seed_initialization_rng(options.get('seed',7),devices)
             runtime=load_runtime(options)
-            native=NativeResponse(runtime,checkpointing=options.get('checkpointing',False),paired=paired)
+            native=NativeResponse(runtime,checkpointing=options.get('checkpointing',False),profile=profile)
         rows=[native.prepare(row)for row in read_rows(options['training_file'],runtime.tokenizer,
             max_tokens=options.get('max_tokens',4096),enable_thinking=options.get('enable_thinking',False))]
         width=native.model.config.hidden_size
@@ -64,7 +64,13 @@ def prepare_training(options,*,construction=None):
         with torch.random.fork_rng(devices=devices):
             from particle_sliders.field_critic import seed_initialization_rng
             seed_initialization_rng(options.get('seed',7),devices)
-            if paired:
+            if profile == JOINT2:
+                from particle_sliders.joint2 import JointComparatorCritic, pair_condition
+                from particle_sliders.joint2_game import Joint2Game
+                cond = pair_condition(torch.cat([row.target for row in rows]), torch.cat([row.neutral for row in rows]))
+                critic = JointComparatorCritic(width).to(runtime.trainable_device)
+                engine = Joint2Game
+            elif profile == PAIRED:
                 from particle_sliders.anima_v2 import PairedFormCritic, pair_condition
                 from particle_sliders.anima_v2_game import AnimaV2Game
                 cond = pair_condition(torch.cat([row.target for row in rows]), torch.cat([row.neutral for row in rows]))
@@ -92,7 +98,7 @@ def prepare_training(options,*,construction=None):
 def validate_inference(options,spec):
     config=spec.configuration
     profile, init_policy, _, pg_profile = profile_options(config["architecture"])
-    validate_installed_core(profile == PAIRED)
+    validate_installed_core(profile)
     if set(options)-{'model_dir','placement'}:raise ValueError('RAW inference accepts local model and explicit placement only; no teacher/cache')
     if (set(config)!={'architecture','source_profile','initialization_policy','weight_policy','initialization'}
         or config['source_profile']!=profile or config['initialization_policy']!=init_policy
@@ -113,7 +119,7 @@ def preflight_inference(options,request,spec):
 def prepare_inference(options,spec):
     validate_inference(options,spec);runtime=load_runtime(dict(options,**spec.configuration['architecture']));native=None
     try:
-        native=NativeResponse(runtime,checkpointing=False,paired=spec.configuration['source_profile'] == PAIRED)
+        native=NativeResponse(runtime,checkpointing=False,profile=spec.configuration['source_profile'])
         # Shape construction only. Restore receipt metadata, never call helper.
         native.fresh_initialization=spec.configuration['initialization']
         def render(**request):
@@ -130,8 +136,8 @@ INFERENCE=InferenceBackend(BACKEND,TEXT_CAPABILITIES,prepare_inference,validate_
 
 
 def training_config(cohort, **options):
-    """Build a native session with the fresh paired profile as its default."""
-    options.setdefault("source_profile", PAIRED)
+    """Build a native session with the fresh joint2 profile as its default."""
+    options.setdefault("source_profile", JOINT2)
     _, init_policy, version, pg_profile = profile_options(options)
     for key, default in dict(initialization_policy=init_policy, pg_version=version,
                              pg_source_profile=pg_profile, penalty_input_domain="continuous",

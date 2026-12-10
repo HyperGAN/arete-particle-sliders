@@ -23,9 +23,9 @@ class Construction:
     initialization_json: str | None = None
 
 
-def paired_identity():
-    from .contracts import PAIRED, PAIRED_CORE
-    return dict(formulation=PAIRED, core_revision=PAIRED_CORE, integration_source_sha256=file_hash(__file__))
+def paired_identity(profile):
+    from .contracts import PAIRED_CORE
+    return dict(formulation=profile, core_revision=PAIRED_CORE, integration_source_sha256=file_hash(__file__))
 
 
 def source_identity():
@@ -73,9 +73,11 @@ def policies(adapter, critic, seed):
 
 
 def validate_receipt(value, *, cohort):
-    from .contracts import PAIRED, PAIRED_INIT, PAIRED_PG_VERSION
-    if value.get("formulation") == PAIRED:
-        if (value.get("policy") != PAIRED_INIT or value.get("source_identity") != paired_identity()
+    from .contracts import PAIRED_PROFILES, PAIRED_PG_VERSION, profile_options
+    profile = value.get("formulation")
+    if profile in PAIRED_PROFILES:
+        if (value.get("policy") != profile_options(dict(source_profile=profile))[1]
+                or value.get("source_identity") != paired_identity(profile)
                 or value.get("cohort_id") != cohort or value.get("particlegan", {}).get("version") != PAIRED_PG_VERSION
                 or value.get("completed_steps") != 0 or value.get("restored_from") is not None):
             raise ValueError("Paired initialization must match the original fresh source and cohort")
@@ -102,13 +104,17 @@ def initialize_owned(adapter, critic, construction, options):
     if (not isinstance(construction, Construction) or construction.mode not in {"fresh", "resume"}
             or construction.options_sha256 != digest(options)):
         raise ValueError("use open_training with explicit fresh/restore intent before optimizer construction")
-    from .contracts import PAIRED
-    if options.get("source_profile") == PAIRED:
-        from particle_sliders.anima_v2 import initialize_fresh
+    from .contracts import JOINT2, PAIRED_PROFILES
+    profile = options.get("source_profile")
+    if profile in PAIRED_PROFILES:
+        if profile == JOINT2:
+            from particle_sliders.joint2 import initialize_fresh
+        else:
+            from particle_sliders.anima_v2 import initialize_fresh
         if construction.mode == "resume":
             return validate_receipt(json.loads(construction.initialization_json), cohort=construction.cohort)
         result = initialize_fresh(adapter, critic, seed=options.get("seed", 7), particles=adapter.particles,
-                                  cohort_id=construction.cohort, source_identity=paired_identity())
+                                  cohort_id=construction.cohort, source_identity=paired_identity(profile))
         return validate_receipt(result, cohort=construction.cohort)
     scopes = policies(adapter, critic, options.get("seed", 7))
     if construction.mode == "fresh":

@@ -453,16 +453,23 @@ def test_adaptive_core_rejects_unverified_bytes(tmp_path):
         load_steering_core(wheel)
 
 
-def test_paired_fresh_and_raw_and_full_restore(setup):
+@pytest.mark.parametrize("profile", [c.JOINT2, c.PAIRED])
+def test_paired_fresh_and_raw_and_full_restore(setup, profile):
     legacy, _ = setup
-    options = dict(legacy.options, source_profile=c.PAIRED, initialization_policy=c.PAIRED_INIT,
-                   pg_version="0.17.0", pg_source_profile="release-0.17.0")
+    options = dict(legacy.options, source_profile=profile, initialization_policy=c.profile_options(
+        dict(source_profile=profile))[1], pg_version="0.17.0", pg_source_profile="release-0.17.0")
     config = SessionConfig(c.BACKEND, "reduced-native-arete-paired", **options)
     with current.open_training(config) as session:
         native = session.game.backend
         assert len(native.slider.projections) == 19
         assert session.game.signature["formulation"]["rank"] == 16
-        assert native.fresh_initialization["formulation"] == c.PAIRED
+        assert native.fresh_initialization["formulation"] == profile
+        if profile == c.JOINT2:
+            from particle_sliders import joint2
+            assert session.game.signature["formulation"] == joint2.geometry()
+            assert type(session.game.critic) is joint2.JointComparatorCritic
+            assert len({id(p.net) for p in native.slider.projections}) == 1
+            assert native.slider.projections[0].net is native.slider.net
         session.train(stop_after=1)
         full = session.checkpoint()
         session.train()

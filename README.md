@@ -1,6 +1,6 @@
 # Arete particle sliders
 
-The native 27B trainer defaults to the Anima V2 paired recipe on all supported hybrid-attention projections. [Native installation and run instructions](native-candidate/README.md).
+The native 27B trainer defaults to the particle-joint2-r16-v1 recipe (one shared mixing net, joint comparator critic, core 0.17.0) on all supported hybrid-attention projections; the Anima V2 paired recipe remains an archived cohort. [Native installation and run instructions](native-candidate/README.md).
 
 
 **Calculated memory:** Explicit32/32 split, checkpointed 256-token training: **36/38 GiB GPU / 68 GiB host**. Default 4096-token training without checkpointing has a much larger separate budget. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
