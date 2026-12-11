@@ -1,5 +1,5 @@
 {
-  "core_commit": "0f72a7fdb1364dacead7807a03224cee807d760d",
+  "core_commit": "d19d573645001a4bdffebe933d79911319965d21",
   "core_repository": "https://github.com/HyperGAN/particle-sliders.git",
   "core_sources": {
     "concept_slider_core/__init__.py": "f56095b07df19a43819d4a5e37ead17cac73899f93db3e23cd832cf757edad5c",
@@ -23,6 +23,7 @@
     "particle_sliders/backends.py": "383ff6ea3d8ceedbda1c3ff881a41a14c9f5c023188f684d2016206e13ef7256",
     "particle_sliders/bispf_game.py": "0bd13cf0728b42023babbc5df160d8951659bb81784e081fd94d05ed876d622d",
     "particle_sliders/bispf_provenance.json": "00b294a9e1a36539c2b6f6e58921b955b973c54c8b75c92fd69b88b31c73333c",
+    "particle_sliders/calibration.py": "ba99f3e40ee190d6815aec74250309f0d3794cd815945f6dec87d6f5ff4b1f8b",
     "particle_sliders/candidate_failure.py": "7d9f274a87fb2b2227db63d6e6e2002a9fadb06d84b1d5a5dcc626ea3b14f0e6",
     "particle_sliders/distillation.py": "b277e561517a9cb40d1a399ad07c6350aa22a287232aea816b7f6e434e18a232",
     "particle_sliders/endpoint_game.py": "02f1907b520f830daf0545ec6966df137c4c0233f3b265c51c16a5668e50ffec",
@@ -82,7 +83,7 @@
     "particle_sliders/teachers.py": "9a35fcff05a15d00f6aa67b5cb9e53cf55526d7e06631ef8cfeb0169519818d2",
     "particle_sliders/weight_policy.py": "a254493817f7b9b259d1c1defcb7eb967a2bcf9ca776e68a92e09a24dffac29a"
   },
-  "core_sources_index_sha256": "c43acbe3b21ae1c9bb718fbd4c3fd9829f05fb82d9606811f566ded658520de0",
+  "core_sources_index_sha256": "0ea8501e90c8ac599d2836bd661a2228a63f6b3de90d1fd6c657f79c5333083b",
   "core_subdirectory": "packages/particle-sliders-core",
   "core_version": "0.17.0",
   "hndl": "0.10.0",
@@ -96,7 +97,7 @@
   "product_sources": {
     "__init__.py": "53933cc30d8d89f5d1a0941cd52252cbc803fe025762f00a0e694e8ac3bad0ce",
     "backend.py": "20757604f4c28a0415e0c9f7dde15e447b956cbcaf118ccf47ff67603197b072",
-    "binding.py": "14ac91197f3f85f9f8211059c5fcc6ec9de2a3ad3fc01b105b321d5f248abf6f",
+    "binding.py": "cbd0b4c408d073659d7cdba5eb7e22859aaeb43bf916f7f06b72e87f92eb39af",
     "fibo_critic.hndl": "31f95ccf2178363d7a027597a00694c571c9d69a170151fcbe36e05326ac4707",
     "fibo_hndl.py": "01366b47930bdf344cd7bc83e66c84b9ad6685c54fc5cce58a9c4e15fd2c0546",
     "fibo_hndl_010_sources.json": "ba1e76eb2f95a4da7c76ca31dfcb1e5f27b1edc9ee5737789faf2ab3894ef9e4",
@@ -106,6 +107,6 @@
     "scheduled_text.py": "958f5de2f5032127fd260d2a41dc723385a6d8fef994a138fe8b52ba3e97334c",
     "training_profile.py": "a4da27ae7a3f066b688ff86d3ce31647711dcaba2206021859b03e91234e770e"
   },
-  "product_sources_index_sha256": "c7d644f734a877db352661725be6ab64af65a417b840fada958d79bcbcb12dbd",
+  "product_sources_index_sha256": "d9c0af7d4ac333d2fbcbda94858df6faf278fa3c8a93e64594510e74f6c4ac62",
   "schema": "gemma-particle-sliders-lock-v1"
 }

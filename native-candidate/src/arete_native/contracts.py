@@ -4,10 +4,10 @@ import json
 import math
 from pathlib import Path
 
-# Every paired profile runs on core 0.17.0 at 0f72a7fd (joint2_core.json). Its
+# Every paired profile runs on core 0.17.0 at d19d5736 (joint2_core.json). Its
 # anima_v2 and anima_v2_game modules are byte-identical to the earlier 123a1c9f
 # lock (paired_core.json); only reference.py changed between the two commits.
-PAIRED_CORE='0f72a7fdb1364dacead7807a03224cee807d760d'
+PAIRED_CORE='d19d573645001a4bdffebe933d79911319965d21'
 JOINT2='particle-joint2-r16-v1'
 JOINT2_INIT='joint2-fresh-downU-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED='anima-2b-v2'
@@ -15,7 +15,7 @@ PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED_PROFILES=(JOINT2,PAIRED)
 PAIRED_PG_VERSION = "0.17.0"
 PAIRED_PG_SOURCE_PROFILE = f"release-{PAIRED_PG_VERSION}"
-CORE_REVISION='0f72a7fdb1364dacead7807a03224cee807d760d'
+CORE_REVISION='d19d573645001a4bdffebe933d79911319965d21'
 BACKEND='arete_native'
 SOURCE_PROFILE='arete-native5120-unified-v17-explicit-placement-fresh-v1'
 INITIALIZATION_POLICY='arete-kaiming-RMS-QR-zero-up-bank-R2-std1-v1'
