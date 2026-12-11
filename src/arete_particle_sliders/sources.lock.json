@@ -1,5 +1,5 @@
 {
-  "core_commit": "d19d573645001a4bdffebe933d79911319965d21",
+  "core_commit": "461117f6e1a7ff63d7c0626e742fda5c24e855df",
   "core_repository": "https://github.com/HyperGAN/particle-sliders.git",
   "core_sources": {
     "concept_slider_core/__init__.py": "f56095b07df19a43819d4a5e37ead17cac73899f93db3e23cd832cf757edad5c",
