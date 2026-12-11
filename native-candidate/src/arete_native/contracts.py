@@ -15,7 +15,7 @@ PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED_PROFILES=(JOINT2,PAIRED)
 PAIRED_PG_VERSION = "0.17.0"
 PAIRED_PG_SOURCE_PROFILE = f"release-{PAIRED_PG_VERSION}"
-CORE_REVISION='317e0c1c1a234db5d440ab3fad97f50b62e0a04b'
+CORE_REVISION='0f72a7fdb1364dacead7807a03224cee807d760d'
 BACKEND='arete_native'
 SOURCE_PROFILE='arete-native5120-unified-v17-explicit-placement-fresh-v1'
 INITIALIZATION_POLICY='arete-kaiming-RMS-QR-zero-up-bank-R2-std1-v1'
@@ -39,7 +39,7 @@ def profile_options(options):
     profile = architecture(options).get("formulation")
     if profile in PAIRED_PROFILES:
         return profile, JOINT2_INIT if profile == JOINT2 else PAIRED_INIT, PAIRED_PG_VERSION, PAIRED_PG_SOURCE_PROFILE
-    return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.16.0", "release-0.16.0"
+    return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.17.0", "release-0.17.0"
 
 
 
@@ -130,6 +130,6 @@ def validate_installed_core(profile=None):
 
     from importlib import metadata
     lock=json.loads(Path(__file__).with_name('current_core.json').read_text());dist=metadata.distribution('particle-sliders-core')
-    if dist.version!=lock['version']or lock['commit']!=CORE_REVISION:raise ValueError('exact current core0.16.0 source cohort required')
+    if dist.version!=lock['version']or lock['commit']!=CORE_REVISION:raise ValueError('exact current core0.17.0 source cohort required')
     for name,expected in lock['checked_api_files'].items():
         if file_hash(dist.locate_file('particle_sliders/'+name))!=expected:raise ValueError('current core Source differs:'+name)
