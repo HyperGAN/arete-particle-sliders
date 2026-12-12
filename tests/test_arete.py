@@ -71,8 +71,8 @@ def test_shared_updates_gradients_frozen_base_and_exact_off():
         initial = deepcopy(native.slider.state_dict())
         off = s.evaluate(strength=0)
         assert s.ema.values is None
-        assert s.game.recipe.name == "unified_v17"
-        assert s.game.recipe.optimizer_family == "unified_v17_equil"
+        assert s.game.recipe.name == "unified_v20"
+        assert s.game.recipe.optimizer_family == "unified_v20_equil"
         s.train()
         assert s.game.completed_steps == 4
         assert not torch.equal(initial['particles'], native.particles)
