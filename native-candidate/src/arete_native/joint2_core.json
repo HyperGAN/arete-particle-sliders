@@ -1,15 +1,16 @@
 {
-  "commit": "d19d573645001a4bdffebe933d79911319965d21",
+  "commit": "e61aea24da8bbc427b04c779f0d628afd45303ed",
   "modules": {
-    "anima_v2.py": "c3bc8b34fbde0dfdb72606acc14ac9eba3101d6d20d258c3c1ad67e81dc00f31",
-    "anima_v2_game.py": "deba39239544c1d27697e7af0e5eec2b92aa24d5b507d38a6042cdf03ffa89c5",
-    "engine.py": "83d92c417028d0eeaf9a5e4d648861429c97e174cdae1208da03ab054d91eac3",
-    "reference.py": "76bc660d83b1083b65b6968587d7a63ecef1b552a623a70e45f7625346d6c027",
+    "anima_v2.py": "f191d94f357b6487f086268df3b79d144e1edcfa90a924627f972a3e8c71f825",
+    "anima_v2_game.py": "a03dac1b293a1a5d79ddc90af73eae90de61d8a952838f243c84ea6c694f527e",
+    "engine.py": "35f04aba98aca9bfa2a4fdf2f66b40f778d4b2223cb55b1db6681b58a9320458",
+    "reference.py": "0c97a61475520cfe7ef52fd7380939b1f875e9e54cdaf774da1d2f914ff9e8e0",
     "audio.py": "9621c7969eb52fd6dd05c4c384477f53830d810e12ca14130b532cce267f2cfd",
     "response.py": "f11252c42d497fda2b03acf38ec949192af2b93f5852f0adb5f015f54a0be03b",
     "lifecycle.py": "c1b77a96733e57b40ab9be085bcd043520193b848034075361a95339f5d00fbd",
-    "initialization.py": "a6a4d793cfa7433c95830351740e3a0b2e1bf3d1eae2bc927a39b0a7d859f5c5",
-    "joint2.py": "ee8de260250d4595eaccf8b5457f6022cefbea310c42eb20b63411a96ed5ef75",
-    "joint2_game.py": "5b064a07a9ea4622bd412b8b63fcc57979dfa7a4788886b1f2d8552451709cff"
+    "initialization.py": "9d6e47ec05787c2a23f287698257a7e713c8484b3534b371e8837a21bd87dfd7",
+    "joint2.py": "dec278a1a330ec123e9f3695cc9a517d681cfb030f0b2acb4738cc7f0ece7dd7",
+    "joint2_game.py": "e92e6eb382c6b0a83b1703513e900781f0bb0cdc5be1d36e3a7831b4b20e4b19",
+    "_release.py": "db6f43d6417c734500ea4e91ea5e36d1abd3bc9f1767c02474542f214c68595d"
   }
 }

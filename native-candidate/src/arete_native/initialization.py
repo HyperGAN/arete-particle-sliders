@@ -93,7 +93,7 @@ def validate_receipt(value, *, cohort):
             or value.get("cohort_id") != cohort or value.get("source_identity") != source_identity()
             or value.get("completed_steps") != 0 or value.get("restored_from") is not None
             or value.get("helper_source") != expected_source
-            or value.get("particlegan", {}).get("version") != "0.17.0"
+            or value.get("particlegan", {}).get("version") != "0.18.0"
             or value.get("particlegan", {}).get("initializer_source", {}).get("sha256") !=
                "251dd041951c579a82bcaa5f8c83ba1e465e89abb99a939a153f753c314dddfc"):
         raise ValueError("initialization receipt differs from this explicit fresh source cohort")

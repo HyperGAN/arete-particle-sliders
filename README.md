@@ -1,6 +1,6 @@
 # Arete particle sliders
 
-The native 27B trainer defaults to the particle-joint2-r16-v1 recipe (one shared mixing net, joint comparator critic, core 0.17.0) on all supported hybrid-attention projections; the Anima V2 paired recipe remains an archived cohort. [Native installation and run instructions](native-candidate/README.md).
+The native 27B trainer defaults to the particle-joint2-r16-v1 recipe (one shared mixing net, joint comparator critic, core 0.18.0) on all supported hybrid-attention projections; the Anima V2 paired recipe remains an archived cohort. [Native installation and run instructions](native-candidate/README.md).
 
 
 **Calculated memory:** Explicit32/32 split, checkpointed 256-token training: **36/38 GiB GPU / 68 GiB host**. Default 4096-token training without checkpointing has a much larger separate budget. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
@@ -52,8 +52,8 @@ The product adapts only the host-specific architecture and targets. The pinned
 shared core owns the routed HNDL projection, one shared 128×4 particle bank,
 rank8/alpha8 branches, ParticleGAN game, optimizers, checkpoint lifecycle and
 portable inference artifacts. No shared-core code or existing model product was
-modified. The current fixture installs core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`,
-ParticleGAN 0.16.0 with its stock Unified v17 recipe, the verified HyperGAN HNDL
+modified. The current fixture installs core 0.18.0 at `e61aea24da8bbc427b04c779f0d628afd45303ed`,
+ParticleGAN 0.18.0 with its stock Unified v20 recipe, the verified HyperGAN HNDL
 builder and Transformers 5.15.0. Earlier checkpoints use the recorded environment
 from their original source revision.
 
