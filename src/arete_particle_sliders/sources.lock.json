@@ -1,5 +1,5 @@
 {
-  "core_commit": "e61aea24da8bbc427b04c779f0d628afd45303ed",
+  "core_commit": "9700a8efb031fb0f52380578ab9a4ec8e9c1393a",
   "core_repository": "https://github.com/HyperGAN/particle-sliders.git",
   "core_sources": {
     "concept_slider_core/__init__.py": "f56095b07df19a43819d4a5e37ead17cac73899f93db3e23cd832cf757edad5c",
@@ -38,7 +38,7 @@
     "particle_sliders/execution/merge.py": "15409b32f2375549a216ed9a2e6fa8aa328035d930c5ebb636813ae7f651573c",
     "particle_sliders/execution/merge_probe.py": "8210f533342f89c0db62adda8c5e300763ad8f0240b77f196538a5158d3cbf0a",
     "particle_sliders/execution/process_identity.py": "90a7a2e7c8df9102bfcb00ebbd6c0b1079d9ea9b0f6378aceca627a2f9d5a733",
-    "particle_sliders/execution/reporting.py": "c7766d075ab547ed897603189ffd77f6faf751245aeb33b9dfb030d62ba22908",
+    "particle_sliders/execution/reporting.py": "fc18376c2612df8cafb0f0e6092103d1004051bc4d42c954e10d03613170c377",
     "particle_sliders/execution/request.py": "aec5d67f726f032da7cd08182f74e2262bf971f84d7c3a63ba1e9c7d05d35ae0",
     "particle_sliders/execution/session_worker.py": "70d9c7767f75227cf4e475af81fa2884be6afcff510254e96a95dd093b5cdc7f",
     "particle_sliders/field_critic.py": "4fbff8f1a01497f43c4b50b116a69bde5b01a6aeff6bb63d4e0c9418e69f39d1",
@@ -84,11 +84,11 @@
     "particle_sliders/teachers.py": "9a35fcff05a15d00f6aa67b5cb9e53cf55526d7e06631ef8cfeb0169519818d2",
     "particle_sliders/weight_policy.py": "a254493817f7b9b259d1c1defcb7eb967a2bcf9ca776e68a92e09a24dffac29a"
   },
-  "core_sources_index_sha256": "96b71a1566a871249db71f1d74a12a0933a888c2c41b692f2b657403b0201a40",
+  "core_sources_index_sha256": "5ecf979f0e34ea064522b93ead33a0847cd7281e298f59f5a1616ef5d7204b46",
   "core_subdirectory": "packages/particle-sliders-core",
   "core_version": "0.18.0",
   "hndl": "0.10.0",
-  "hypergan": "47bddd1bc639cdd84f25c035a70e336f0608bfa3",
+  "hypergan": "ea6e227fbe63b26b0129390d2589ea6ab1316ee7",
   "inventory_exclusions": [
     "generated __pycache__ directories",
     "generated .pyc files",
@@ -98,16 +98,16 @@
   "product_sources": {
     "__init__.py": "53933cc30d8d89f5d1a0941cd52252cbc803fe025762f00a0e694e8ac3bad0ce",
     "backend.py": "20757604f4c28a0415e0c9f7dde15e447b956cbcaf118ccf47ff67603197b072",
-    "binding.py": "5603380949ecb704532820b467627c357411e98009942744916f0c93207d4aa9",
+    "binding.py": "9614333cde417aa9c9cfb6985b44826dbe39c10ff2f4b3552ea4461fc01000d3",
     "fibo_critic.hndl": "31f95ccf2178363d7a027597a00694c571c9d69a170151fcbe36e05326ac4707",
-    "fibo_hndl.py": "431b0f4e55347134c21e88faca85f803084d36a0b5fc869ba8127b78b5176162",
-    "fibo_hndl_010_sources.json": "be319c01e9805aaf8f2cd9cf1d6860a4b7118f80f3e6b0ad9330b751bf7e3547",
+    "fibo_hndl.py": "958cc9deb369c2020b51a0aad3abc6478a93bde70d43eb3eb42e9be7af9ce976",
+    "fibo_hndl_010_sources.json": "85ac4369d8758cdb015a1b6828221304e72d73a50f2f89e367d24605fc262f48",
     "fibo_projection.hndl": "b5efac1cfb0c597e5d6e0839af6077ff36dec916901bfa254be78db9f691c086",
     "learning_rates.py": "7f6ad71e970fc4e9cf9bdce078be3268c6af4ff8e818073e21b8279489c2b307",
     "model.lock.json": "7c0015bb82de847b0fca47a5b0558fe8c37e8320c3361728369a411798afc7c7",
     "scheduled_text.py": "958f5de2f5032127fd260d2a41dc723385a6d8fef994a138fe8b52ba3e97334c",
     "training_profile.py": "a4da27ae7a3f066b688ff86d3ce31647711dcaba2206021859b03e91234e770e"
   },
-  "product_sources_index_sha256": "cfeee9820846e571b0d6f37f8f7b93b30b59fdad4cc74c320c46dd71cedde244",
+  "product_sources_index_sha256": "92e7ecb13231b8ca1bb38259835c6299930b221107f4355cb96abcce25d3fff9",
   "schema": "gemma-particle-sliders-lock-v1"
 }

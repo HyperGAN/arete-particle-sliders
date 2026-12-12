@@ -52,7 +52,7 @@ The product adapts only the host-specific architecture and targets. The pinned
 shared core owns the routed HNDL projection, one shared 128×4 particle bank,
 rank8/alpha8 branches, ParticleGAN game, optimizers, checkpoint lifecycle and
 portable inference artifacts. No shared-core code or existing model product was
-modified. The current fixture installs core 0.18.0 at `e61aea24da8bbc427b04c779f0d628afd45303ed`,
+modified. The current fixture installs core 0.18.0 at `9700a8efb031fb0f52380578ab9a4ec8e9c1393a`,
 ParticleGAN 0.18.0 with its stock Unified v20 recipe, the verified HyperGAN HNDL
 builder and Transformers 5.15.0. Earlier checkpoints use the recorded environment
 from their original source revision.
