@@ -4,18 +4,18 @@ import json
 import math
 from pathlib import Path
 
-# Every paired profile runs on core 0.18.0 at 9700a8ef (joint2_core.json). Its
+# Every paired profile runs on core 0.18.1 at 9e3a8986 (joint2_core.json). Its
 # anima_v2 and anima_v2_game modules are byte-identical to the earlier 123a1c9f
 # lock (paired_core.json); only reference.py changed between the two commits.
-PAIRED_CORE='9700a8efb031fb0f52380578ab9a4ec8e9c1393a'
+PAIRED_CORE='9e3a89867cf98109c0cc8e8ef7800449697bfdd9'
 JOINT2='particle-joint2-r16-v1'
 JOINT2_INIT='joint2-fresh-downU-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED='anima-2b-v2'
 PAIRED_INIT='anima-fresh-downQR-sqrt5-bankR2std1-otherKEEP-v1'
 PAIRED_PROFILES=(JOINT2,PAIRED)
-PAIRED_PG_VERSION = "0.18.0"
+PAIRED_PG_VERSION = "0.18.1"
 PAIRED_PG_SOURCE_PROFILE = f"release-{PAIRED_PG_VERSION}"
-CORE_REVISION='9700a8efb031fb0f52380578ab9a4ec8e9c1393a'
+CORE_REVISION='9e3a89867cf98109c0cc8e8ef7800449697bfdd9'
 BACKEND='arete_native'
 SOURCE_PROFILE='arete-native5120-unified-v20-explicit-placement-fresh-v1'
 INITIALIZATION_POLICY='arete-kaiming-RMS-QR-zero-up-bank-R2-std1-v1'
@@ -39,7 +39,7 @@ def profile_options(options):
     profile = architecture(options).get("formulation")
     if profile in PAIRED_PROFILES:
         return profile, JOINT2_INIT if profile == JOINT2 else PAIRED_INIT, PAIRED_PG_VERSION, PAIRED_PG_SOURCE_PROFILE
-    return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.18.0", "release-0.18.0"
+    return SOURCE_PROFILE, INITIALIZATION_POLICY, "0.18.1", "release-0.18.1"
 
 
 
@@ -125,11 +125,11 @@ def validate_installed_core(profile=None):
         lock = json.loads(Path(__file__).with_name("joint2_core.json").read_text())
         if lock["commit"] != PAIRED_CORE or any(file_hash(root / name) != expected
                                                 for name, expected in lock["modules"].items()):
-            raise ValueError("Paired core contents differ from the pinned 0.18.0 release")
+            raise ValueError("Paired core contents differ from the pinned 0.18.1 release")
         return
 
     from importlib import metadata
     lock=json.loads(Path(__file__).with_name('current_core.json').read_text());dist=metadata.distribution('particle-sliders-core')
-    if dist.version!=lock['version']or lock['commit']!=CORE_REVISION:raise ValueError('exact current core0.18.0 source cohort required')
+    if dist.version!=lock['version']or lock['commit']!=CORE_REVISION:raise ValueError('exact current core0.18.1 source cohort required')
     for name,expected in lock['checked_api_files'].items():
         if file_hash(dist.locate_file('particle_sliders/'+name))!=expected:raise ValueError('current core Source differs:'+name)
