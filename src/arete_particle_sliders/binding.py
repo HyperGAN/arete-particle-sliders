@@ -33,7 +33,7 @@ features = silu(features)
 linear(features, 1, name="score")
 '''
 ROOT = Path(__file__).parent
-CORE_COMMIT = '9700a8efb031fb0f52380578ab9a4ec8e9c1393a'
+CORE_COMMIT = '9e3a89867cf98109c0cc8e8ef7800449697bfdd9'
 
 
 def _digest(path):
@@ -64,7 +64,7 @@ def _core_sources():
 def _core_install_receipt(lock):
     """Require the approved immutable Git origin, not version-only/wheel aliasing."""
     dist = distribution('particle-sliders-core')
-    if (lock.get('core_commit') != CORE_COMMIT or lock.get('core_version') != '0.18.0'
+    if (lock.get('core_commit') != CORE_COMMIT or lock.get('core_version') != '0.18.1'
             or dist.version != lock['core_version']):
         raise ValueError('Arete v1 requires its exact approved core version/source identity')
     try:
