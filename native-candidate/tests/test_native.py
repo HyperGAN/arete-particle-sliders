@@ -70,6 +70,30 @@ def test_current_core_and_full5120_continuous_gate():
     assert gate['penalty_input_domain']=='continuous'
 
 
+def test_installed_train_delivers_paired_weights_and_resumes_full(setup, tmp_path):
+    from arete_native_merge.cli import main
+    from particle_sliders.export_v2 import verify_receipt
+    from particle_sliders.response import response_backend
+
+    legacy, _ = setup
+    options = dict(legacy.options, source_profile=c.JOINT2, initialization_policy=c.JOINT2_INIT)
+    cfg = current.training_config("reduced-delivery", **options)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(cfg.as_dict()))
+    first, last = tmp_path / "first", tmp_path / "last"
+    main(["train", "--config", str(path), "--output", str(first), "--stop-after", "1"])
+    saved = first / "FULL-000001.pt"
+    assert verify_receipt(first / "RAW.pt")["training_sha256"] == c.file_hash(saved)
+    main(["train", "--config", str(path), "--output", str(last), "--resume", str(saved)])
+    assert verify_receipt(last / "RAW.pt")["training_sha256"] == c.file_hash(last / "FULL-000002.pt")
+    with response_backend(c.BACKEND).open_training(cfg) as run:
+        run.train()
+        equal(run.checkpoint(), current.read_packet(last / "FULL-000002.pt"))
+    local = dict(model_dir=options["model_dir"], placement=options["placement"])
+    with open_inference(last / "RAW.pt", backend=current.INFERENCE, operation="response", options=local) as run:
+        assert not torch.equal(run.response(ids=[1, 3], strength=0.), run.response(ids=[1, 3], strength=1.))
+
+
 def test_literal_rates_and_ema_refusal_before_any_path_access():
     values=dict(lr=.001,d_lr_mult=18.,prior_lr_mult=30.)
     assert c.rate_overrides(values)==values

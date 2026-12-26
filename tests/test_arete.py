@@ -113,6 +113,24 @@ def test_exact_checkpoint_resume_and_raw_inference(tmp_path):
             resumed.export_inference(selection='ema')
 
 
+def test_hndl_delivery_keeps_full_and_off_exact(tmp_path):
+    from particle_sliders.execution.session_worker import deliver_native, save_checkpoint
+    from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+
+    full, adapter = tmp_path / 'training.pt', tmp_path / 'adapter.pt'
+    with session() as run:
+        run.train()
+        reference = run.checkpoint()['sha256']
+        off = run.evaluate(strength=0.)
+        record = save_checkpoint(run, full, EXPORT_V2)
+        deliver_native(run, adapter, checkpoint=full, policy=EXPORT_V2)
+        assert verify_receipt(adapter)['training_sha256'] == record['sha256']
+        assert run.checkpoint()['sha256'] == reference
+    with open_inference(adapter, operation='response') as probe:
+        assert torch.equal(off, probe.response(ids=[1, 2], strength=0.))
+        assert not torch.equal(off, probe.response(ids=[1, 2], strength=1.))
+
+
 def test_pretrained_training_refuses_before_loading(monkeypatch):
     monkeypatch.setattr(product, 'AreteBackend', lambda **kw: pytest.fail('allocated'))
     with pytest.raises(ValueError, match='not qualified'):
