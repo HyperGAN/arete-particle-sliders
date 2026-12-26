@@ -11,10 +11,10 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.15"
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
-  "particlegan==0.17.0",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@0fcc428add5f94378cf57e7170c682d20b814b50#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.18.1",
   "hndl==0.10.0",
-  "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7",
+  "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@872f00cf5535280c3eb54c18cd1ba1f2b01f1922",
   "transformers==5.15.0",
 ]
 

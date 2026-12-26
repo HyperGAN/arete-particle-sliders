@@ -1,6 +1,6 @@
 # Arete particle sliders
 
-The native 27B trainer defaults to the particle-joint2-r16-v1 recipe (one shared mixing net, joint comparator critic, core 0.17.0) on all supported hybrid-attention projections; the Anima V2 paired recipe remains an archived cohort. [Native installation and run instructions](native-candidate/README.md).
+The native 27B trainer defaults to the particle-joint2-r16-v1 recipe (one shared mixing net, joint comparator critic, core 0.18.1) on all supported hybrid-attention projections; the Anima V2 paired recipe remains an archived cohort. [Native installation and run instructions](native-candidate/README.md).
 
 
 **Calculated memory:** Explicit32/32 split, checkpointed 256-token training: **36/38 GiB GPU / 68 GiB host**. Default 4096-token training without checkpointing has a much larger separate budget. [Full memory ledger and limits](MEMORY.md). These are planning estimates, not measured peaks.
@@ -52,8 +52,8 @@ The product adapts only the host-specific architecture and targets. The pinned
 shared core owns the routed HNDL projection, one shared 128×4 particle bank,
 rank8/alpha8 branches, ParticleGAN game, optimizers, checkpoint lifecycle and
 portable inference artifacts. No shared-core code or existing model product was
-modified. The current fixture installs core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`,
-ParticleGAN 0.16.0 with its stock Unified v17 recipe, the verified HyperGAN HNDL
+modified. The current fixture installs core 0.18.1 at `0fcc428add5f94378cf57e7170c682d20b814b50`,
+ParticleGAN 0.18.1 with its stock Unified v20 recipe, the verified HyperGAN HNDL
 builder and Transformers 5.15.0. Earlier checkpoints use the recorded environment
 from their original source revision.
 
@@ -74,6 +74,8 @@ For a portable installation, install from the pinned dependencies above.
 
 ```python
 from arete_particle_sliders.binding import config
+from particle_sliders.execution.session_worker import deliver_native, save_checkpoint
+from particle_sliders.export_v2 import EXPORT_V2
 from particle_sliders.response import open_response
 from particle_sliders.inference import open_inference
 
@@ -82,8 +84,9 @@ rows = [dict(neutral_ids=[1, 2], positive_ids=[1, 3]),
 with open_response(config(fixture=True, fixture_width=16,
                           steps=4, checkpointing=True), rows=rows) as session:
     session.train()
-    session.checkpoint('training.pt')
-    artifact = session.export_inference(selection='raw')
+    save_checkpoint(session, 'training.pt', EXPORT_V2)
+    artifact = 'adapter.pt'
+    deliver_native(session, artifact, checkpoint='training.pt', policy=EXPORT_V2)
 with open_inference(artifact, operation='response') as inference:
     response = inference.response(ids=[1, 2], strength=0.5)
 ```
@@ -96,9 +99,9 @@ teacher receives positive context; the student always receives neutral context.
 Signed strengths are mechanically supported; strength 0 bypasses every branch
 exactly. Strength calibration remains unmeasured.
 
-**RAW only:** `ema_decay=None` is explicit by default. Any attempt to enable
-weight EMA is rejected before model allocation. Current raw adapters and particle
-weights are used for training, evaluation, exports and inference.
+Training keeps `ema_decay=None`. The delivered `adapter.pt` uses Export v2
+on the live weights and carries a matching `.export-v2.json` receipt.
+The FULL packet retains the optimizer and original training weights.
 
 ## Architecture and native loading
 

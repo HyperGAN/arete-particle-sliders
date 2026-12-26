@@ -25,7 +25,7 @@ from . import backend as host_source
 from .backend import AreteBackend, text_attention_targets
 
 NAME = 'arete-particle-sliders'
-COHORT = 'arete-unified-v17-hypergan-hndl-cpu-fixture'
+COHORT = 'arete-unified-v20-hypergan-hndl-cpu-fixture'
 PROTOCOL = 'arete-neutral-to-positive-last-hidden-v1'
 CRITIC_GRAPH = '''joined = concat(response, condition, axis=1)
 features = linear(joined, 16, name="hidden")
@@ -33,7 +33,7 @@ features = silu(features)
 linear(features, 1, name="score")
 '''
 ROOT = Path(__file__).parent
-CORE_COMMIT = 'd19d573645001a4bdffebe933d79911319965d21'
+CORE_COMMIT = '0fcc428add5f94378cf57e7170c682d20b814b50'
 
 
 def _digest(path):
@@ -64,7 +64,7 @@ def _core_sources():
 def _core_install_receipt(lock):
     """Require the approved immutable Git origin, not version-only/wheel aliasing."""
     dist = distribution('particle-sliders-core')
-    if (lock.get('core_commit') != CORE_COMMIT or lock.get('core_version') != '0.17.0'
+    if (lock.get('core_commit') != CORE_COMMIT or lock.get('core_version') != '0.18.1'
             or dist.version != lock['core_version']):
         raise ValueError('Arete v1 requires its exact approved core version/source identity')
     try:

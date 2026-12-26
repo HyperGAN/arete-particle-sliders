@@ -49,7 +49,7 @@ def setup(tmp_path,monkeypatch):
         dict(neutral_ids=[1,3],positive_ids=[1,4]),dict(neutral_ids=[1,5],positive_ids=[1,6])])+'\n')
     opts=dict(model_dir=str(root),placement=c.single_placement(),training_file=str(rows),response_width=16,base_precision='float32',
         steps=2,batch=2,seed=7,ema_decay=None,source_profile=c.SOURCE_PROFILE,initialization_policy=c.INITIALIZATION_POLICY,
-        pg_version='0.17.0',pg_source_profile='release-0.17.0',penalty_input_domain='continuous',
+        pg_version='0.18.1',pg_source_profile='release-0.18.1',penalty_input_domain='continuous',
         lr=.001,d_lr_mult=18.,prior_lr_mult=30.)
     runtimes=[]
     def tiny_runtime(options):
@@ -66,8 +66,32 @@ def setup(tmp_path,monkeypatch):
 
 def test_current_core_and_full5120_continuous_gate():
     c.validate_installed_core()
-    gate=validate_engine_domain((1,5120),response_domain='continuous_vector',pg_source_profile='release-0.17.0',penalty_input_domain='continuous')
+    gate=validate_engine_domain((1,5120),response_domain='continuous_vector',pg_source_profile='release-0.18.1',penalty_input_domain='continuous')
     assert gate['penalty_input_domain']=='continuous'
+
+
+def test_installed_train_delivers_paired_weights_and_resumes_full(setup, tmp_path):
+    from arete_native_merge.cli import main
+    from particle_sliders.export_v2 import verify_receipt
+    from particle_sliders.response import response_backend
+
+    legacy, _ = setup
+    options = dict(legacy.options, source_profile=c.JOINT2, initialization_policy=c.JOINT2_INIT)
+    cfg = current.training_config("reduced-delivery", **options)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(cfg.as_dict()))
+    first, last = tmp_path / "first", tmp_path / "last"
+    main(["train", "--config", str(path), "--output", str(first), "--stop-after", "1"])
+    saved = first / "FULL-000001.pt"
+    assert verify_receipt(first / "RAW.pt")["training_sha256"] == c.file_hash(saved)
+    main(["train", "--config", str(path), "--output", str(last), "--resume", str(saved)])
+    assert verify_receipt(last / "RAW.pt")["training_sha256"] == c.file_hash(last / "FULL-000002.pt")
+    with response_backend(c.BACKEND).open_training(cfg) as run:
+        run.train()
+        equal(run.checkpoint(), current.read_packet(last / "FULL-000002.pt"))
+    local = dict(model_dir=options["model_dir"], placement=options["placement"])
+    with open_inference(last / "RAW.pt", backend=current.INFERENCE, operation="response", options=local) as run:
+        assert not torch.equal(run.response(ids=[1, 3], strength=0.), run.response(ids=[1, 3], strength=1.))
 
 
 def test_literal_rates_and_ema_refusal_before_any_path_access():
@@ -79,7 +103,7 @@ def test_literal_rates_and_ema_refusal_before_any_path_access():
     for decay in(.995,0.,False):
         with pytest.raises(ValueError,match='EMA'):
             c.validate_profile(dict(source_profile=c.SOURCE_PROFILE,initialization_policy=c.INITIALIZATION_POLICY,
-                pg_version='0.17.0',pg_source_profile='release-0.17.0',penalty_input_domain='continuous',ema_decay=decay))
+                pg_version='0.18.1',pg_source_profile='release-0.18.1',penalty_input_domain='continuous',ema_decay=decay))
 
 
 def test_two_device_map_covers_every_official_native_parameter_boundary():
@@ -99,8 +123,8 @@ def test_two_device_map_covers_every_official_native_parameter_boundary():
 def test_actual_tiny_gradient_original_parameters_zero_up_and_unit_bank(setup):
     config,runtimes=setup
     with current.open_training(config)as session:
-        assert session.game.recipe.name == "unified_v17"
-        assert session.game.recipe.optimizer_family == "unified_v17_equil"
+        assert session.game.recipe.name == "unified_v20"
+        assert session.game.recipe.optimizer_family == "unified_v20_equil"
         backend=session.game.backend;slider=backend.slider
         assert len(slider.target_names)==19
         assert all(projection._particles is slider.particles for projection in slider.projections)
@@ -457,7 +481,7 @@ def test_adaptive_core_rejects_unverified_bytes(tmp_path):
 def test_paired_fresh_and_raw_and_full_restore(setup, profile):
     legacy, _ = setup
     options = dict(legacy.options, source_profile=profile, initialization_policy=c.profile_options(
-        dict(source_profile=profile))[1], pg_version="0.17.0", pg_source_profile="release-0.17.0")
+        dict(source_profile=profile))[1], pg_version="0.18.1", pg_source_profile="release-0.18.1")
     config = SessionConfig(c.BACKEND, "reduced-native-arete-paired", **options)
     with current.open_training(config) as session:
         native = session.game.backend

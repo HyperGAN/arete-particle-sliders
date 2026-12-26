@@ -10,8 +10,8 @@ readme = "README.md"
 requires-python = ">=3.12,<3.15"
 license = "MIT"
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
-  "particlegan==0.17.0",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@0fcc428add5f94378cf57e7170c682d20b814b50#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.18.1",
   "transformers==5.15.0",
   "accelerate==1.15.0",
   "safetensors>=0.4,<1",
@@ -25,7 +25,7 @@ test = ["pytest>=8"]
 arete-native-slider = "arete_native_merge.cli:main"
 
 [project.entry-points."particle_sliders.response_backends"]
-arete_native = "arete_native.lifecycle:TRAINING"
+arete_native = "arete_native_merge.delivery:TRAINING"
 
 [project.entry-points."particle_sliders.inference_backends"]
 arete_native = "arete_native.lifecycle:INFERENCE"
